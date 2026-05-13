@@ -1,0 +1,664 @@
+--------------------------------------------------
+-- 14. STORED PROCEDURE
+--------------------------------------------------
+
+-- Create Patient Table
+CREATE TABLE Patient (
+    patient_id INT PRIMARY KEY,
+    patient_name VARCHAR(50),
+    age INT,
+    gender VARCHAR(10),
+    contact_no VARCHAR(15)
+);
+
+-- Create Doctor Table
+CREATE TABLE Doctor (
+    doctor_id INT PRIMARY KEY,
+    doctor_name VARCHAR(50),
+    specialization VARCHAR(50),
+    fees DECIMAL(10,2)
+);
+
+-- Create Appointment Table
+CREATE TABLE Appointment (
+    appointment_id INT PRIMARY KEY,
+    patient_id INT,
+    doctor_id INT,
+    appointment_date DATE,
+    FOREIGN KEY (patient_id) REFERENCES Patient(patient_id),
+    FOREIGN KEY (doctor_id) REFERENCES Doctor(doctor_id)
+);
+
+-- Create Billing Table
+CREATE TABLE Billing (
+    bill_id INT PRIMARY KEY,
+    patient_id INT,
+    total_amount DECIMAL(10,2),
+    billing_date DATE,
+    FOREIGN KEY (patient_id) REFERENCES Patient(patient_id)
+);
+
+--------------------------------------------------
+-- 1. Add Patient Record using Procedure
+--------------------------------------------------
+
+DELIMITER $$
+
+CREATE PROCEDURE AddPatient(
+    IN p_id INT,
+    IN p_name VARCHAR(50),
+    IN p_age INT,
+    IN p_gender VARCHAR(10),
+    IN p_contact VARCHAR(15)
+)
+BEGIN
+    INSERT INTO Patient
+    VALUES (p_id, p_name, p_age, p_gender, p_contact);
+END $$
+
+DELIMITER ;
+
+-- Call Procedure
+CALL AddPatient(1, 'Arya', 20, 'Male', '9876543210');
+
+--------------------------------------------------
+-- Retrieve Patient Records
+--------------------------------------------------
+
+DELIMITER $$
+
+CREATE PROCEDURE GetPatients()
+BEGIN
+    SELECT * FROM Patient;
+END $$
+
+DELIMITER ;
+
+CALL GetPatients();
+
+--------------------------------------------------
+-- 2. Insert and Display Doctor Details
+--------------------------------------------------
+
+DELIMITER $$
+
+CREATE PROCEDURE AddDoctor(
+    IN d_id INT,
+    IN d_name VARCHAR(50),
+    IN d_specialization VARCHAR(50),
+    IN d_fees DECIMAL(10,2)
+)
+BEGIN
+    INSERT INTO Doctor
+    VALUES (d_id, d_name, d_specialization, d_fees);
+END $$
+
+DELIMITER ;
+
+CALL AddDoctor(101, 'Dr. Sharma', 'Cardiology', 1500);
+
+--------------------------------------------------
+-- Display Doctors
+--------------------------------------------------
+
+DELIMITER $$
+
+CREATE PROCEDURE GetDoctors()
+BEGIN
+    SELECT * FROM Doctor;
+END $$
+
+DELIMITER ;
+
+CALL GetDoctors();
+
+--------------------------------------------------
+-- 3. Schedule Appointment
+--------------------------------------------------
+
+DELIMITER $$
+
+CREATE PROCEDURE ScheduleAppointment(
+    IN a_id INT,
+    IN p_id INT,
+    IN d_id INT,
+    IN a_date DATE
+)
+BEGIN
+    INSERT INTO Appointment
+    VALUES (a_id, p_id, d_id, a_date);
+END $$
+
+DELIMITER ;
+
+CALL ScheduleAppointment(1, 1, 101, '2026-05-13');
+
+--------------------------------------------------
+-- 4. Generate Billing Record
+--------------------------------------------------
+
+DELIMITER $$
+
+CREATE PROCEDURE GenerateBill(
+    IN b_id INT,
+    IN p_id INT,
+    IN amount DECIMAL(10,2),
+    IN b_date DATE
+)
+BEGIN
+    INSERT INTO Billing
+    VALUES (b_id, p_id, amount, b_date);
+END $$
+
+DELIMITER ;
+
+CALL GenerateBill(1, 1, 2500, '2026-05-13');
+
+--------------------------------------------------
+-- 5. Search Patient by ID
+--------------------------------------------------
+
+DELIMITER $$
+
+CREATE PROCEDURE SearchPatient(
+    IN p_id INT
+)
+BEGIN
+    SELECT *
+    FROM Patient
+    WHERE patient_id = p_id;
+END $$
+
+DELIMITER ;
+
+CALL SearchPatient(1);
+
+--------------------------------------------------
+-- 6. Display Doctor-wise Patient List
+--------------------------------------------------
+
+DELIMITER $$
+
+CREATE PROCEDURE DoctorPatientList(
+    IN d_id INT
+)
+BEGIN
+    SELECT P.patient_name,
+           D.doctor_name
+    FROM Appointment A
+    INNER JOIN Patient P
+    ON A.patient_id = P.patient_id
+    INNER JOIN Doctor D
+    ON A.doctor_id = D.doctor_id
+    WHERE D.doctor_id = d_id;
+END $$
+
+DELIMITER ;
+
+CALL DoctorPatientList(101);
+
+--------------------------------------------------
+-- 7. Calculate Total Billing Amount
+--------------------------------------------------
+
+DELIMITER $$
+
+CREATE PROCEDURE TotalBilling(
+    IN p_id INT
+)
+BEGIN
+    SELECT SUM(total_amount) AS Total_Bill
+    FROM Billing
+    WHERE patient_id = p_id;
+END $$
+
+DELIMITER ;
+
+CALL TotalBilling(1);
+
+--------------------------------------------------
+-- 8. Display Appointment History
+--------------------------------------------------
+
+DELIMITER $$
+
+CREATE PROCEDURE AppointmentHistory(
+    IN p_id INT
+)
+BEGIN
+    SELECT *
+    FROM Appointment
+    WHERE patient_id = p_id;
+END $$
+
+DELIMITER ;
+
+CALL AppointmentHistory(1);
+
+--------------------------------------------------
+-- 9. Update Patient Details
+--------------------------------------------------
+
+DELIMITER $$
+
+CREATE PROCEDURE UpdatePatient(
+    IN p_id INT,
+    IN new_contact VARCHAR(15)
+)
+BEGIN
+    UPDATE Patient
+    SET contact_no = new_contact
+    WHERE patient_id = p_id;
+END $$
+
+DELIMITER ;
+
+CALL UpdatePatient(1, '9999999999');
+
+--------------------------------------------------
+-- 10. Delete Patient Records
+--------------------------------------------------
+
+DELIMITER $$
+
+CREATE PROCEDURE DeletePatient(
+    IN p_id INT
+)
+BEGIN
+    DELETE FROM Billing
+    WHERE patient_id = p_id;
+
+    DELETE FROM Appointment
+    WHERE patient_id = p_id;
+
+    DELETE FROM Patient
+    WHERE patient_id = p_id;
+END $$
+
+DELIMITER ;
+
+CALL DeletePatient(1);
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+--------------------------------------------------
+-- 15. STORED PROCEDURES & FUNCTIONS USING CURSORS
+--------------------------------------------------
+
+-- Create Department Table
+CREATE TABLE Department (
+    Dept_ID INT PRIMARY KEY,
+    Dept_Name VARCHAR(50),
+    Budget DECIMAL(10,2)
+);
+
+-- Create Student Table
+CREATE TABLE Student (
+    Student_ID INT PRIMARY KEY,
+    Name VARCHAR(50),
+    Dept_ID INT,
+    FOREIGN KEY (Dept_ID) REFERENCES Department(Dept_ID)
+);
+
+-- Create Course Table
+CREATE TABLE Course (
+    Course_ID INT PRIMARY KEY,
+    Course_Name VARCHAR(50)
+);
+
+-- Create Enrollment Table
+CREATE TABLE Enrollment (
+    Student_ID INT,
+    Course_ID INT,
+    Marks INT,
+    FOREIGN KEY (Student_ID) REFERENCES Student(Student_ID),
+    FOREIGN KEY (Course_ID) REFERENCES Course(Course_ID)
+);
+
+-- Create Faculty Table
+CREATE TABLE Faculty (
+    Faculty_ID INT PRIMARY KEY,
+    Faculty_Name VARCHAR(50),
+    Dept_ID INT,
+    FOREIGN KEY (Dept_ID) REFERENCES Department(Dept_ID)
+);
+
+--------------------------------------------------
+-- Insert Sample Data
+--------------------------------------------------
+
+INSERT INTO Department VALUES (1, 'Computer', 500000);
+INSERT INTO Department VALUES (2, 'IT', 300000);
+
+INSERT INTO Student VALUES (101, 'Arya', 1);
+INSERT INTO Student VALUES (102, 'Rahul', 2);
+INSERT INTO Student VALUES (103, 'Sneha', 1);
+
+INSERT INTO Course VALUES (201, 'DBMS');
+INSERT INTO Course VALUES (202, 'Python');
+
+INSERT INTO Enrollment VALUES (101, 201, 85);
+INSERT INTO Enrollment VALUES (102, 201, 35);
+INSERT INTO Enrollment VALUES (103, 202, 92);
+
+--------------------------------------------------
+-- 1. Display All Students using Cursor
+--------------------------------------------------
+
+DELIMITER $$
+
+CREATE PROCEDURE DisplayStudents()
+BEGIN
+    DECLARE done INT DEFAULT 0;
+    DECLARE s_id INT;
+    DECLARE s_name VARCHAR(50);
+
+    DECLARE student_cursor CURSOR FOR
+    SELECT Student_ID, Name FROM Student;
+
+    DECLARE CONTINUE HANDLER FOR NOT FOUND SET done = 1;
+
+    OPEN student_cursor;
+
+    student_loop: LOOP
+
+        FETCH student_cursor INTO s_id, s_name;
+
+        IF done = 1 THEN
+            LEAVE student_loop;
+        END IF;
+
+        SELECT s_id, s_name;
+
+    END LOOP;
+
+    CLOSE student_cursor;
+
+END $$
+
+DELIMITER ;
+
+CALL DisplayStudents();
+
+--------------------------------------------------
+-- 2. Count Students Department-wise using Cursor
+--------------------------------------------------
+
+DELIMITER $$
+
+CREATE PROCEDURE CountDeptStudents()
+BEGIN
+    SELECT Dept_ID,
+           COUNT(*) AS Total_Students
+    FROM Student
+    GROUP BY Dept_ID;
+END $$
+
+DELIMITER ;
+
+CALL CountDeptStudents();
+
+--------------------------------------------------
+-- 3. Update Marks Below 40
+--------------------------------------------------
+
+DELIMITER $$
+
+CREATE PROCEDURE UpdateMarks()
+BEGIN
+    UPDATE Enrollment
+    SET Marks = Marks + 10
+    WHERE Marks < 40;
+END $$
+
+DELIMITER ;
+
+CALL UpdateMarks();
+
+--------------------------------------------------
+-- 4. Function to Find Highest Marks
+--------------------------------------------------
+
+DELIMITER $$
+
+CREATE FUNCTION HighestMarks(c_id INT)
+RETURNS INT
+DETERMINISTIC
+BEGIN
+    DECLARE max_marks INT;
+
+    SELECT MAX(Marks)
+    INTO max_marks
+    FROM Enrollment
+    WHERE Course_ID = c_id;
+
+    RETURN max_marks;
+END $$
+
+DELIMITER ;
+
+SELECT HighestMarks(201);
+
+--------------------------------------------------
+-- 5. Display Student Names with Courses
+--------------------------------------------------
+
+DELIMITER $$
+
+CREATE PROCEDURE StudentCourses()
+BEGIN
+    SELECT S.Name,
+           C.Course_Name
+    FROM Student S
+    INNER JOIN Enrollment E
+    ON S.Student_ID = E.Student_ID
+    INNER JOIN Course C
+    ON E.Course_ID = C.Course_ID;
+END $$
+
+DELIMITER ;
+
+CALL StudentCourses();
+
+--------------------------------------------------
+-- 6. Function to Calculate Average Marks
+--------------------------------------------------
+
+DELIMITER $$
+
+CREATE FUNCTION AverageMarks()
+RETURNS DECIMAL(10,2)
+DETERMINISTIC
+BEGIN
+    DECLARE avg_marks DECIMAL(10,2);
+
+    SELECT AVG(Marks)
+    INTO avg_marks
+    FROM Enrollment;
+
+    RETURN avg_marks;
+END $$
+
+DELIMITER ;
+
+SELECT AverageMarks();
+
+--------------------------------------------------
+-- 7. Delete Students with Marks Below 30
+--------------------------------------------------
+
+DELIMITER $$
+
+CREATE PROCEDURE DeleteLowMarks()
+BEGIN
+    DELETE FROM Enrollment
+    WHERE Marks < 30;
+END $$
+
+DELIMITER ;
+
+CALL DeleteLowMarks();
+
+--------------------------------------------------
+-- 8. Generate Grade Report using Cursor
+--------------------------------------------------
+
+DELIMITER $$
+
+CREATE PROCEDURE GradeReport()
+BEGIN
+    SELECT Student_ID,
+           Course_ID,
+           Marks,
+           CASE
+               WHEN Marks >= 75 THEN 'A'
+               WHEN Marks >= 50 THEN 'B'
+               ELSE 'C'
+           END AS Grade
+    FROM Enrollment;
+END $$
+
+DELIMITER ;
+
+CALL GradeReport();
+
+--------------------------------------------------
+-- 9. Count Departments with Budget Greater Than Value
+--------------------------------------------------
+
+DELIMITER $$
+
+CREATE FUNCTION CountDepartments(min_budget DECIMAL(10,2))
+RETURNS INT
+DETERMINISTIC
+BEGIN
+    DECLARE dept_count INT;
+
+    SELECT COUNT(*)
+    INTO dept_count
+    FROM Department
+    WHERE Budget > min_budget;
+
+    RETURN dept_count;
+END $$
+
+DELIMITER ;
+
+SELECT CountDepartments(200000);
+
+--------------------------------------------------
+-- 10. Find Topper in Each Course
+--------------------------------------------------
+
+DELIMITER $$
+
+CREATE PROCEDURE CourseTopper()
+BEGIN
+    SELECT Course_ID,
+           Student_ID,
+           Marks
+    FROM Enrollment E1
+    WHERE Marks =
+    (
+        SELECT MAX(Marks)
+        FROM Enrollment E2
+        WHERE E1.Course_ID = E2.Course_ID
+    );
+END $$
+
+DELIMITER ;
+
+CALL CourseTopper();
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+--------------------------------------------------
+-- 16. DATABASE TRIGGERS
+--------------------------------------------------
+
+-- Create Account Table
+CREATE TABLE Account (
+    acc_id INT PRIMARY KEY,
+    name VARCHAR(50),
+    balance DECIMAL(10,2)
+);
+
+-- Create Withdrawal Table
+CREATE TABLE Withdrawal (
+    wid INT PRIMARY KEY,
+    acc_id INT,
+    amount DECIMAL(10,2),
+    FOREIGN KEY (acc_id) REFERENCES Account(acc_id)
+);
+
+-- Create Deposit Table
+CREATE TABLE Deposit (
+    did INT PRIMARY KEY,
+    acc_id INT,
+    amount DECIMAL(10,2),
+    FOREIGN KEY (acc_id) REFERENCES Account(acc_id)
+);
+
+-- Create Transaction Table
+CREATE TABLE Transaction_Table (
+    tx_id INT PRIMARY KEY,
+    acc_id INT,
+    type VARCHAR(20),
+    amount DECIMAL(10,2),
+    tx_date DATE,
+    FOREIGN KEY (acc_id) REFERENCES Account(acc_id)
+);
+
+-- Create Transaction Log Table
+CREATE TABLE Transaction_Log (
+    log_id INT PRIMARY KEY AUTO_INCREMENT,
+    tx_id INT,
+    acc_id INT,
+    action VARCHAR(50),
+   

@@ -1,0 +1,253 @@
+//--------------------------------------------------
+// 17. CRUD OPERATIONS USING MONGODB
+//--------------------------------------------------
+
+// 1. Create and Use Database
+use Employee
+
+//--------------------------------------------------
+// 2. Create Collection using createCollection()
+//--------------------------------------------------
+
+db.createCollection("emp1")
+
+//--------------------------------------------------
+// 3. Insert Documents into emp1 Collection
+//--------------------------------------------------
+
+db.emp1.insertMany([
+    {
+        eno: 101,
+        ename: "Neha",
+        address: "Pune",
+        sal: 12000
+    },
+    {
+        eno: 102,
+        ename: "Arya",
+        address: "Nashik",
+        sal: 18000
+    },
+    {
+        eno: 103,
+        ename: "Nikhil",
+        address: "Mumbai",
+        sal: 7000
+    },
+    {
+        eno: 104,
+        ename: "Rahul",
+        address: "Delhi",
+        sal: 4000
+    },
+    {
+        eno: 105,
+        ename: "Sneha",
+        address: "Pune",
+        sal: 22000
+    }
+])
+
+//--------------------------------------------------
+// 4. Display All Documents
+//--------------------------------------------------
+
+db.emp1.find()
+
+//--------------------------------------------------
+// 5. Insert Document using Custom ObjectId
+//--------------------------------------------------
+
+db.emp1.save({
+    _id: ObjectId("661111111111111111111111"),
+    eno: 106,
+    ename: "Naina",
+    address: "Nagpur",
+    sal: 15000
+})
+
+//--------------------------------------------------
+// 6. Display Employees having Salary > 5000
+//--------------------------------------------------
+
+db.emp1.find({ sal: { $gt: 5000 } })
+
+//--------------------------------------------------
+// 7. Display Employees having Salary < 15000
+//--------------------------------------------------
+
+db.emp1.find({ sal: { $lt: 15000 } })
+
+//--------------------------------------------------
+// 8. Employees having Salary > 10000 and < 20000
+//--------------------------------------------------
+
+db.emp1.find({
+    $and: [
+        { sal: { $gt: 10000 } },
+        { sal: { $lt: 20000 } }
+    ]
+})
+
+//--------------------------------------------------
+// 9. Update Salary of All Employees by 10%
+//--------------------------------------------------
+
+db.emp1.updateMany(
+    {},
+    { $mul: { sal: 1.10 } }
+)
+
+//--------------------------------------------------
+// 10. Delete Employees having Salary < 5000
+//--------------------------------------------------
+
+db.emp1.deleteMany({
+    sal: { $lt: 5000 }
+})
+
+//--------------------------------------------------
+// 11. Rename Collection emp1 to employee1
+//--------------------------------------------------
+
+db.emp1.renameCollection("employee1")
+
+//--------------------------------------------------
+// 12. Display Employees whose Names start with 'N'
+//--------------------------------------------------
+
+db.employee1.find({
+    ename: /^N/
+})
+
+
+
+//--------------------------------------------------
+// 18. AGGREGATION AND INDEXING IN MONGODB
+//--------------------------------------------------
+
+// 1. Create and Use Database
+use product_detail
+
+//--------------------------------------------------
+// 2. Display All Databases
+//--------------------------------------------------
+
+show dbs
+
+//--------------------------------------------------
+// 3. Create Collection
+//--------------------------------------------------
+
+db.createCollection("product")
+
+//--------------------------------------------------
+// 4. Display All Collections
+//--------------------------------------------------
+
+show collections
+
+//--------------------------------------------------
+// 5. Insert Documents into product Collection
+//--------------------------------------------------
+
+db.product.insertMany([
+    { item: "pen", price: 10, quantity: 2 },
+    { item: "book", price: 50, quantity: 1 },
+    { item: "pen", price: 10, quantity: 5 },
+    { item: "pencil", price: 5, quantity: 10 }
+])
+
+//--------------------------------------------------
+// 6. Retrieve All Documents
+//--------------------------------------------------
+
+db.product.find()
+
+//--------------------------------------------------
+// 7. Create Index on item Field (Ascending)
+//--------------------------------------------------
+
+db.product.createIndex({ item: 1 })
+
+//--------------------------------------------------
+// 8. Display Indexes Created on Collection
+//--------------------------------------------------
+
+db.product.getIndexes()
+
+//--------------------------------------------------
+// 9. Create Compound Index
+// price -> ascending
+// quantity -> descending
+//--------------------------------------------------
+
+db.product.createIndex({
+    price: 1,
+    quantity: -1
+})
+
+//--------------------------------------------------
+// 10. Drop Index Created on price
+//--------------------------------------------------
+
+db.product.dropIndex({
+    price: 1,
+    quantity: -1
+})
+
+//--------------------------------------------------
+// 11. Perform Aggregation Queries
+//--------------------------------------------------
+
+db.product.aggregate([
+    {
+        $group: {
+            _id: "$item",
+            total_quantity: { $sum: "$quantity" }
+        }
+    }
+])
+
+//--------------------------------------------------
+// 12. Find Total Sales Amount for Each Item
+// sales = price * quantity
+//--------------------------------------------------
+
+db.product.aggregate([
+
+    // Calculate Sales
+    {
+        $project: {
+            item: 1,
+            sales: {
+                $multiply: ["$price", "$quantity"]
+            }
+        }
+    },
+
+    // Group by Item
+    {
+        $group: {
+            _id: "$item",
+            total_sales: { $sum: "$sales" }
+        }
+    },
+
+    // Sort in Descending Order
+    {
+        $sort: {
+            total_sales: -1
+        }
+    },
+
+    // Display Required Fields
+    {
+        $project: {
+            _id: 0,
+            item: "$_id",
+            total_sales: 1
+        }
+    }
+
+])
